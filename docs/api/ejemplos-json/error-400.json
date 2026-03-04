@@ -1,0 +1,22 @@
+{
+    "status": 400,
+    "error": "Datos de entrada inválidos",
+    "detalles": [
+        {
+            "campo": "dia_reserva",
+            "mensaje": "El día de la reserva debe ser posterior al día actual"
+        },
+        {
+            "campo": "hora_inicio",
+            "mensaje": "La hora debe ser anterior a la hora final de la reserva y posterior al día de la reserva"
+        },
+        {
+            "campo": "hora_fin",
+            "mensaje": "La hora límite de la reserva debe ser posterior a la hora del inicio de la reserva"
+        },
+        {
+            "campo": "cantidad",
+            "mensaje": "La cantidad de reserva de material por persona no puede sobrepasar los 5 productos"
+        }
+    ]
+}

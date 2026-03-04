@@ -1,0 +1,262 @@
+openapi: 3.0.0
+info:
+  title: API de Gestión de Reservas "Material Deportivo"
+  version: 1.0.0
+  description: API para reservar material deportivo de deportes de contacto
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Servidor local de desarrollo
+paths:
+  /reservas:
+    get:
+      tags:
+        - Reservas
+      summary: "Listar todas las reservas"
+      description: "Retorna una lista de todas las reservas registradas en el sistema, excluyendo aquellas que han sido marcadas como eliminadas (soft delete)."
+      responses:
+        '200':
+          description: "Lista de reservas obtenida con éxito"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reserva'
+        '500':
+          description: "Error interno del servidor"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Reservas
+      summary: "Crear nueva reserva"
+      description: "Registra una nueva reserva de material deportivo. El servidor calculará automáticamente el precio total, los subtotales y establecerá el estado inicial como 'pendiente'."
+      requestBody:
+        description: "Datos necesarios para crear la reserva"
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaInput'
+      responses:
+        '201':
+          description: "Reserva creada exitosamente"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '400':
+          description: "Datos de entrada inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reservas/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: "ID numérico de la reserva a consultar o modificar"
+        schema:
+          type: integer
+    
+    get:
+      tags:
+        - Reservas
+      summary: "Obtener el detalle de una reserva"
+      description: "Devuelve toda la información de una reserva específica, incluyendo el desglose de materiales y los nombres de los recursos relacionados (JOIN)."
+      responses:
+        '200':
+          description: "Detalle de la reserva obtenido con éxito"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '404':
+          description: "La reserva no existe o ha sido eliminada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Reservas
+      summary: "Actualizar una reserva existente"
+      description: "Permite modificar de forma parcial una reserva (por ejemplo, cambiar el estado a 'confirmada' o 'cancelada', o ajustar el horario)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaInput'
+      responses:
+        '200':
+          description: "Reserva actualizada correctamente"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '400':
+          description: "Error en la validación de los datos modificados"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: "No se encontró la reserva para actualizar"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error' 
+
+# Components/schemas                                                                                    
+components:
+  schemas:
+
+  # El modelo completo que devolverá el servidor.
+    Reserva:
+      type: object
+      required:
+        - id
+        - usuario_id
+        - dia_reserva
+        - estado
+        - precio_total
+      properties:
+        id:
+          type: integer
+          description: "ID único generado por la BBDD"
+          example: 111
+        usuario_id:
+          type: integer
+          example: 34
+        dia_reserva:
+          type: string
+          format: date
+          example: "2026-03-10"
+        hora_inicio:
+          type: string
+          example: "09:00:00"
+        hora_fin:
+          type: string
+          example: "11:30:00"
+        items:
+          type: array
+          $ref: '#/components/schemas/ReservaDetalle'
+        estado:
+          type: string
+          enum: [pendiente, confirmada, cancelada]
+          example: "pendiente"
+        precio_total:
+          type: number
+          format: float
+          description: "Campo calculado por el backend"
+          example: 85.50
+        creado_en:
+          type: string
+          format: date-time
+          example: "2026-03-05T11:45:00Z"
+        actualizado_en:
+          type: string
+          format: date-time
+          example: "2026-03-05T11:45:00Z"                  
+        
+    # Modelo para los items de la respuesta completa (material, tipo_deporte, color, cantidad, subtotal    
+    ReservaDetalle:
+      type: object
+      properties:
+        material_id:
+          type: integer
+        tipo_deporte:
+          type: string
+          description: "Nombre del deporte obtenido mediante el JOIN de tablas"
+          example: "jiu-jitsu"
+        material:
+          type: string
+          description: "Nombre del deporte obtenido mediante el JOIN de tablas"
+          example: "kimono"
+        cantidad:
+          type: integer
+        color:
+          type: string
+        subtotal:
+          type: number
+          format: float
+          description: "Campo que calcula el precio de cada unidad"
+          example: 60.00
+
+    # Modelo de entrada. Esto lo enviará el frontend
+    ReservaInput:
+      type: object
+      required:
+        - usuario_id
+        - dia_reserva
+        - items
+      properties:
+        usuario_id:
+          type: integer
+          example: 34
+        dia_reserva:
+          type: string
+          format: date
+          description: "La fecha de la reserva debe ser posterior al día de la reserva"
+        hora_inicio:
+          type: string
+          example: "09:00:00"
+          description: "La hora inicial de la reserva del material debe ser posterior al día de la reserva y anterior a la hora_fin"
+        hora_fin:
+          type: string
+          example: "11:30:00"
+          description: "La tiempo límite de la reserva del material debe ser posterior a la hora_inicio y al día de la reserva"
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [material_id, cantidad, color]
+            properties:
+              material_id:
+                type: integer
+              cantidad:
+                type: integer
+                minimum: 1
+                maximum: 5
+              color:
+                type: string
+                enum: [blanco, negro, azul, rojo, verde-olivo]
+
+    #Modelo del error
+    Error:
+      type: object
+      required:
+        - error
+        - mensaje
+      properties:
+        status:
+          type: integer
+          description: "Código de estado HTTP"
+          example: 400
+        error:
+          type: string
+          description: "Identificador corto del error"
+          example: "error_validacion"
+        mensaje:
+          type: string
+          description: "Descripción del error"
+          example: "Datos de entrada inválidos"
+        detalles:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+                example: "cantidad"
+              mensaje:
+                type: string
+                example: "La cantidad no puede sobrepasar los 5 productos"

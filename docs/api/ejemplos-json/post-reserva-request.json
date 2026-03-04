@@ -1,0 +1,37 @@
+{
+    "dia_reserva": "2026-03-10",
+    "hora_inicio": "09:00:00",
+    "hora_fin": "11:30:00",
+    "items": [
+        {
+            "tipo_deporte": "jiu-jitsu",
+            "material": "kimono",
+            "cantidad": 1,
+            "color": "blanco"
+        },
+        {
+            "tipo_deporte": "muay-thai",
+            "material": "guantes",
+            "cantidad": 2,
+            "color": "rojo"
+        },
+        {
+            "tipo_deporte": "grappling",
+            "material": "rashguard",
+            "cantidad": 3,
+            "color": "azul"
+        },
+        {
+            "tipo_deporte": "boxeo",
+            "material": "bucal",
+            "cantidad": 4,
+            "color": "negro"
+        },
+        {
+            "tipo_deporte": "judo",
+            "material": "cinturon",
+            "cantidad": 5,
+            "color": "verde-olivo"
+        }
+    ]
+}

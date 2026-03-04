@@ -1,0 +1,28 @@
+{
+    "id": 111,
+    "usuario_id": 34,
+    "hora_inicio": "09:00:00",
+    "hora_fin": "11:30:00",
+    "items": [
+        {
+            "material_id": 34,
+            "tipo_deporte": "jiu-jitsu",
+            "material": "kimono",
+            "cantidad": 1,
+            "color": "blanco",
+            "subtotal": 60.00
+        },
+        {
+            "material_id": 88,
+            "tipo_deporte": "jiu-jitsu",
+            "material": "cinturon",
+            "cantidad": 1,
+            "color": "azul",
+            "subtotal": 25.50
+        }
+    ],
+    "estado": "pendiente",
+    "precio_total": 85.50,
+    "creado_en": "2026-03-05T11:45:00Z",
+    "actualizado_en": "2026-03-05T11:45:00Z"
+}
